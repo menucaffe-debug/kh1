@@ -77,13 +77,13 @@ window.KH_CARWASH = {
      "name": "غسيل داخلي — اتساخ عادي",
      "tag": "داخلي · كبيرة",
      "price": "25",
-     "img": ""
+     "img": "imgmxjj99pi84l.jpg"
     },
     {
      "name": "غسيل داخلي — متسخة",
      "tag": "داخلي · كبيرة",
      "price": "30",
-     "img": ""
+     "img": "imgmxjj9dl5g5u.jpg"
     }
    ]
   },
