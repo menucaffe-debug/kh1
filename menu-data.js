@@ -1155,19 +1155,19 @@ window.KH_MENU = {
    "id": 81,
    "ar": "كيكة كندر حجم كبير",
    "it": "Torta Kinder Grande",
-   "price": "30 د.ل",
    "cat": "dolci",
    "sub": "tiramisu_cakes",
-   "img": "kindercake3.webp"
+   "img": "kindercake3.webp",
+   "price": "35 د.ل"
   },
   {
    "id": 80,
    "ar": "كيكة لوتس",
    "it": "Torta al Lotus",
-   "price": "25 د.ل",
    "cat": "dolci",
    "sub": "tiramisu_cakes",
-   "img": "lutc.webp"
+   "img": "lutc.webp",
+   "price": "30 د.ل"
   },
   {
    "id": 822,
