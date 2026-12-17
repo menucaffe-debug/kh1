@@ -1182,10 +1182,10 @@ window.KH_MENU = {
    "id": 1011,
    "ar": "بريوش ايطالي",
    "it": "Briosh Italiano",
-   "price": "8 د.ل",
    "cat": "dolci",
    "sub": "croissant_briosh",
-   "img": "briosha.webp"
+   "img": "briosha.webp",
+   "price": "10 د.ل"
   },
   {
    "id": 1009,
@@ -1276,73 +1276,64 @@ window.KH_MENU = {
    "id": 1101,
    "ar": "كريب نيوتيلا ولوز وعسل",
    "it": "Crepes Nutella, Mandorle e Miele",
-   "price": "28 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepenn.webp"
+   "img": "crepenn.webp",
+   "price": "32 د.ل"
   },
   {
    "id": 1102,
    "ar": "كريب مكس",
    "it": "Crepes Misto",
-   "price": "32 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepemix.webp"
+   "img": "crepemix.webp",
+   "price": "35 د.ل"
   },
   {
    "id": 1111,
    "ar": "كريب مكس",
    "it": "Crepes Misto",
-   "price": "30 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepemix2.webp"
+   "img": "crepemix2.webp",
+   "price": "33 د.ل"
   },
   {
    "id": 1103,
    "ar": "كريب دبي",
    "it": "Crepes Dubai",
-   "price": "35 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepedu.webp"
+   "img": "crepedu.webp",
+   "price": "38 د.ل"
   },
   {
    "id": 1104,
    "ar": "كريب نيوتيلا",
    "it": "Crepes alla Nutella",
-   "price": "22 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepen.webp"
+   "img": "crepen.webp",
+   "price": "25 د.ل"
   },
   {
    "id": 1105,
    "ar": "كريب فواكه",
    "it": "Crepes alla Frutta",
-   "price": "30 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "crepefru.webp"
-  },
-  {
-   "id": 1107,
-   "ar": "كريب رول نيوتيلا وفستق",
-   "it": "Crepes Roll Nutella e Pistacchio",
-   "price": "25 د.ل",
-   "cat": "dolci",
-   "sub": "crepe",
-   "img": "creprollnp.webp"
+   "img": "crepefru.webp",
+   "price": "33 د.ل"
   },
   {
    "id": 1108,
    "ar": "كريب رول فواكه",
    "it": "Crepes Roll alla Frutta",
-   "price": "30 د.ل",
    "cat": "dolci",
    "sub": "crepe",
-   "img": "creperollf.webp"
+   "img": "creperollf.webp",
+   "price": "33 د.ل"
   },
   {
    "id": 1005,
@@ -1352,6 +1343,15 @@ window.KH_MENU = {
    "cat": "dolci",
    "sub": "pancake",
    "img": "pancpis.webp"
+  },
+  {
+   "id": 1107,
+   "ar": "كريب رول نيوتيلا وفستق",
+   "it": "Crepes Roll Nutella e Pistacchio",
+   "cat": "dolci",
+   "sub": "crepe",
+   "img": "creprollnp.webp",
+   "price": "28 د.ل"
   },
   {
    "id": 1004,
