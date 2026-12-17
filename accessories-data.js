@@ -25,7 +25,7 @@ window.KH_ACC = {
    "cat": "c-care",
    "price": "40",
    "desc": "",
-   "img": "",
+   "img": "imgmxs01xd8n2x.jpg",
    "out": false
   }
  ]
