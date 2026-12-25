@@ -297,6 +297,7 @@
 
     /* ============================================================ decorate */
     function decorate() {
+        if (SHOP) return;   // بطاقات الكماليات فيها زر إضافة خاص بها
         var cards = document.querySelectorAll(SHOP ? '.cw-card' : '.card');
         Array.prototype.forEach.call(cards, function (card) {
             if (card.dataset.kh) return;
