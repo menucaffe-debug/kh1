@@ -94,7 +94,12 @@ body{min-height:100%;font-family:'Cairo',sans-serif;color:var(--ink);background:
 .cw-card .kh-add{margin-top:16px}
 </style>
 <link rel="stylesheet" href="cart.css">
-</head>
+<style>
+.kh-shop-cart-btn{position:fixed;top:18px;left:18px;z-index:900;background:#96682F;color:white;border:0;border-radius:30px;padding:10px 18px;font:700 15px Cairo,sans-serif;cursor:pointer;box-shadow:0 5px 18px #96682f55}.kh-shop-cart-btn span{background:white;color:#96682F;border-radius:20px;padding:0 8px;margin-inline-start:5px}.kh-shop-add{width:100%;margin-top:14px;padding:10px;border:0;border-radius:6px;background:#96682F;color:white;font:700 15px Cairo,sans-serif;cursor:pointer}.kh-shop-add:disabled{background:#aaa;cursor:not-allowed}.kh-shop-overlay{position:fixed;inset:0;background:#0007;z-index:999;display:none}.kh-shop-overlay.open{display:block}.kh-shop-panel{position:absolute;left:0;top:0;bottom:0;width:min(100%,420px);background:#FAF7F2;padding:20px;display:flex;flex-direction:column;gap:16px;overflow:auto;box-shadow:0 0 30px #0003}.kh-shop-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #BA8A48;padding-bottom:12px}.kh-shop-close{border:0;background:none;font-size:30px;cursor:pointer;color:#96682F}.kh-shop-list{flex:1;overflow:auto}.kh-shop-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #BA8A4855}.kh-shop-qty{display:flex;align-items:center;gap:8px;direction:ltr}.kh-shop-qty button{width:32px;height:32px;border:1px solid #BA8A48;border-radius:5px;background:white;cursor:pointer;font-size:18px}.kh-shop-remove{color:#a33;background:none;border:0;cursor:pointer;font:inherit}.kh-shop-total{font-weight:bold;font-size:20px;border-top:1px solid #BA8A48;padding-top:15px}.kh-shop-send{display:block;text-align:center;background:#25a85a;color:white;text-decoration:none;padding:13px;border-radius:8px;font-weight:bold}.kh-shop-send[aria-disabled=true]{background:#aaa;pointer-events:none}.kh-shop-note{font-size:13px;color:#787878}.kh-shop-empty{padding:30px 0;text-align:center;color:#787878}</style>
+
+<style>
+.shop-detail[hidden]{display:none}.shop-detail{position:fixed;inset:0;z-index:900;background:#1c1c1e99;display:flex;align-items:flex-end;justify-content:center}.shop-detail-panel{position:relative;background:#fff;width:100%;max-width:650px;max-height:90vh;overflow:auto;border-radius:32px 32px 0 0;padding:24px;text-align:center}.shop-detail-panel img{width:100%;height:260px;object-fit:contain}.shop-detail-panel h2{font-family:Amiri,serif;font-size:2rem}.shop-detail-panel strong{display:block;color:var(--gold-d);margin:16px}.shop-close{position:absolute;top:15px;left:15px;border:0;border-radius:50%;padding:10px;cursor:pointer}.pord{margin-top:18px}.add-to-cart{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;padding:14px 24px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:white;font-family:Cairo;font-weight:800;cursor:pointer}.add-to-cart svg{width:20px;height:20px;fill:white}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
@@ -151,9 +156,24 @@ body{min-height:100%;font-family:'Cairo',sans-serif;color:var(--ink);background:
 
 <a href="https://wa.me/218926833091" target="_blank" rel="noopener" class="fab-wa" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
 
-<script src="shop-data.js"></script>
+<div id="shopDetail" class="shop-detail" hidden><section class="shop-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><button type="button" class="shop-close" aria-label="إغلاق">✕</button><img id="shopImage" alt=""><h2 id="shopName"></h2><p id="shopDesc"></p><strong id="shopPrice"></strong><div class="pord"><button id="addToCart" class="add-to-cart" type="button" aria-label="أضف الصنف إلى السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14h9.45a2 2 0 0 0 1.94-1.52l1.5-6A1 1 0 0 0 19.11 5H6.21l-.44-2.16A1 1 0 0 0 4.79 2H2v2h1.87l2.7 12.63A2 2 0 0 0 8.55 18H7.2z"/></svg><span>أضف للسلة</span></button></div></section></div>
+<script>document.write('<script src="shop-data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+/* تهيئة سلة الكماليات قبل تحميل cart.js: تخزين ورقم واتساب منفصلان عن الكافيه */
+(function(){
+  var d=window.KH_SHOP||{};
+  function intl(v){
+    v=String(v||'').replace(/[٠-٩۰-۹]/g,function(c){return String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(c)%10);}).replace(/\D/g,'').replace(/^00/,'');
+    if(/^0?9\d{8}$/.test(v)) v='218'+v.replace(/^0/,'');
+    return v.length>=11?v:'';
+  }
+  window.KH_SHOP_CART={items:d.items||[],whatsapp:intl(d.whatsapp)||'218926833091'};
+})();
+</script>
 <script defer src="config.js"></script>
+<link rel="stylesheet" href="cart.css">
 <script defer src="cart.js"></script>
+
 <script>
 (function(){
   var D=window.KH_SHOP||{cats:[],items:[]},cats=D.cats||[],items=D.items||[],active='all';
@@ -173,8 +193,26 @@ body{min-height:100%;font-family:'Cairo',sans-serif;color:var(--ink);background:
       +'<div class="cw-body"><h3 class="cw-n">'+esc(it.name)+'</h3>'
       +(it.desc?'<p class="cw-desc">'+esc(it.desc)+'</p>':'')
       +priceHtml(it.price)
-      +'</div></article>';
+      +(it.out?'<p class="cw-desc" style="color:#B3402F;font-weight:700">نفد حاليًا</p>':'')
+      +'<button type="button" class="kh-shop-add" data-add="'+esc(it.id)+'" '+(it.out?'disabled':'')+'>'+(it.out?'غير متوفر':'أضف إلى السلة')+'</button></div></article>';
   }
+  var detail=document.getElementById('shopDetail');
+  function openDetail(it){
+    if(it.out)return;
+    detail.querySelector('#shopName').textContent=it.name;
+    detail.querySelector('#shopDesc').textContent=it.desc||'';
+    detail.querySelector('#shopImage').src=it.img||'';
+    detail.querySelector('#shopPrice').textContent=it.price?it.price+' د.ل':'السعر عند الطلب';
+    detail.hidden=false;
+    document.body.style.overflow='hidden';
+    var item=Object.assign({},it,{ar:it.name,cat:'shop'});
+    if(window.KHCart)window.KHCart.mountDetail(item,function(){closeDetail();},detail.querySelector('.pord'));
+    else document.getElementById('addToCart').disabled=true;
+  }
+  function closeDetail(){detail.hidden=true;document.body.style.overflow='';}
+  detail.querySelector('.shop-close').onclick=closeDetail;
+  detail.addEventListener('click',function(e){if(e.target===detail)closeDetail();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail();});
   function render(){
     var h='';
     if(cats.length>1){
@@ -193,10 +231,10 @@ body{min-height:100%;font-family:'Cairo',sans-serif;color:var(--ink);background:
     });
     if(!shown)h+='<p class="sh-empty">سيتم إضافة الأصناف قريبًا — أرسل طلبك مباشرة عبر زر واتساب.</p>';
     root.innerHTML=h;
-    if(window.KHCart)window.KHCart.decorate();
+    root.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var it=items.find(function(i){return String(i.id)===b.dataset.add;});if(it)openDetail(it);};});
     root.querySelectorAll('.sh-chip').forEach(function(b){b.onclick=function(){active=b.dataset.c;render();};});
   }
-  window.KH_SHOP_CART={whatsapp:WA,items:items};
+  
   render();
   try{
     var offers=items.filter(function(i){return !isNaN(parseFloat(i.price));}).map(function(i){return {"@type":"Offer","name":i.name,"price":String(parseFloat(i.price)),"priceCurrency":"LYD"};});

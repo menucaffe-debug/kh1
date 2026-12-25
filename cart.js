@@ -302,7 +302,7 @@
             if (card.dataset.kh) return;
             card.dataset.kh = '1';
             var item = findItem(card.dataset.id, card.dataset.name);
-            if (!item) return;
+            if (!item || item.out) return;
             var info = priceInfo(item);
             if (!info) return;   // بوكس الاختيار المخصص — لا سعر له
 
@@ -368,8 +368,9 @@
     }
 
     /* ======================================== الاختيار داخل صفحة الصنف */
-    function mountDetail(item, done) {
-        var host = document.querySelector('#dP .pord');
+    function mountDetail(item, done, customHost) {
+        /* يمكن تمرير حاوية تفاصيل خاصة بصفحة الكماليات؛ الافتراضي يبقى للكافيه */
+        var host = customHost || document.querySelector('#dP .pord');
         if (!host) return;
         var info = priceInfo(item);
         var price = $('pPC'), list = $('pVs');

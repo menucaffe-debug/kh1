@@ -11,5 +11,15 @@ window.KH_SHOP = {
    "title": "كماليات السيارات"
   }
  ],
- "items": []
+ "items": [
+  {
+   "id": "a-my3c97z96l26",
+   "name": "لصقة سريعة درجة اولى مع مجفف",
+   "cat": "acc",
+   "price": "40",
+   "desc": "",
+   "img": "imgmy3ca54wty4.jpg",
+   "out": true
+  }
+ ]
 };
