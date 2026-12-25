@@ -18,7 +18,7 @@ window.KH_SHOP = {
    "cat": "acc",
    "price": "40",
    "desc": "",
-   "img": "imgmy3ca54wty4.jpg",
+   "img": "imgmy3ehu80wmy.jpg",
    "out": false
   }
  ]
