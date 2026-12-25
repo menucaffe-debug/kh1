@@ -403,7 +403,7 @@
               '<span id="khDQ">1</span>' +
               '<button type="button" data-q="1" aria-label="زيادة">＋</button>' +
             '</div></div>' +
-            '<input id="khDNote" class="kh-dnote" type="text" maxlength="120" aria-label="ملاحظة على الصنف" placeholder="ملاحظة على الصنف (مثال: بدون سكر)">' +
+            '<input id="khDNote" class="kh-dnote" type="text" maxlength="120" aria-label="ملاحظة على الصنف" placeholder="' + (SHOP ? 'ملاحظة على الصنف (اختياري)' : 'ملاحظة على الصنف (مثال: بدون سكر)') + '">' +
             '<button id="khDAdd" class="add-to-cart" type="button"></button>';
 
         var btn = $('khDAdd');
