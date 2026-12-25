@@ -18,8 +18,12 @@
 
     var C = window.KH_CONFIG || {};
     var CUR = C.CURRENCY || 'د.ل';
-    var WA = C.WHATSAPP || '218916666009';
-    var STORE = 'kh_cart_v1';
+    /* صفحة الكماليات تعرّف KH_SHOP_CART قبل هذا الملف؛ غير ذلك فالسلة للمقهى */
+    var SHOP = window.KH_SHOP_CART || null;
+    var WA = SHOP ? SHOP.whatsapp : (C.WHATSAPP || '218914041333');
+    var STORE = SHOP ? 'kh_shop_cart_v1' : 'kh_cart_v1';
+    var WHO = 'kh_customer_v1';   // الاسم والهاتف لتسهيل الطلب القادم
+    var ASK = 'يُحدَّد عند التأكيد';
 
     var CART = load();
     var formOpen = false, busy = false, geoTried = false, lastCart = null, lastForm = null;
@@ -98,20 +102,23 @@
                         '<input id="khPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx"></div>' +
                     '</div>' +
 
-                    '<label for="khLoc">الموقع / الموقف <span class="kh-opt">اختياري</span></label>' +
+                    '<label>طريقة الاستلام</label>' +
+                    '<div class="kh-pay">' +
+                      '<label><input type="radio" name="khFul" value="pickup" checked><span>' + (SHOP ? 'استلام من المحل' : 'استلام من المقهى') + '</span></label>' +
+                      '<label><input type="radio" name="khFul" value="delivery"><span>توصيل</span></label>' +
+                    '</div>' +
+
+                    '<label for="khLoc" id="khLocLbl"></label>' +
                     '<div class="kh-loc">' +
                       '<input id="khLoc" type="text" placeholder="">' +
                       '<button type="button" id="khGeo" class="kh-geo">تحديد موقعي</button>' +
                     '</div>' +
 
-                    '<label>طريقة الاستلام</label>' +
-                    '<div class="kh-pay">' +
-                      '<label><input type="radio" name="khFul" value="pickup" checked><span>استلام من المقهى</span></label>' +
-                      '<label><input type="radio" name="khFul" value="delivery"><span>توصيل</span></label>' +
-                    '</div>' +
+                    (SHOP ? '<label for="khCar">نوع السيارة وسنة الصنع <span class="kh-opt">اختياري</span></label>' +
+                            '<input id="khCar" type="text" placeholder="مثال: كامري 2015">' : '') +
 
                     '<label for="khNote">ملاحظة (اختياري)</label>' +
-                    '<textarea id="khNote" placeholder="مثال: بدون سكر…"></textarea>' +
+                    '<textarea id="khNote" placeholder="' + (SHOP ? 'أي تفاصيل إضافية للطلب' : 'مثال: بدون سكر…') + '"></textarea>' +
 
                     '<div class="kh-msg" id="khMsg"></div>' +
                   '</div>' +
@@ -166,6 +173,13 @@
             addLine(item, o.label, o.n);
         });
 
+        /* طريقة الاستلام تغيّر حقل الموقع */
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="khFul"]'), function (r) {
+            r.addEventListener('change', syncFul);
+        });
+        syncFul();
+        form.addEventListener('input', function () { setMsg(''); });
+
         /* أزرار الكمية والحذف داخل السلة */
         body.addEventListener('click', function (e) {
             var b = e.target.closest ? e.target.closest('[data-a]') : null;
@@ -188,11 +202,49 @@
             else if (cartEl.classList.contains('on')) closeCart();
         });
 
+        fillWho();
+        if (SHOP) syncPrices();
         renderFab(); renderCart();
+    }
+
+    function fillWho() {
+        try {
+            var w = JSON.parse(localStorage.getItem(WHO) || '{}');
+            if (w.name) $('khName').value = w.name;
+            if (w.phone) $('khPhone').value = w.phone;
+            if ($('khCar') && w.car) $('khCar').value = w.car;
+        } catch (e) {}
+    }
+
+    /* السلة المحفوظة تُحدَّث بأسعار وأصناف الكماليات الحالية */
+    function syncPrices() {
+        CART = CART.filter(function (l) {
+            var it = findItem(l.id);
+            if (!it) return false;
+            l.ar = cleanName(it.name); l.img = it.img || ''; l.unit = priceInfo(it).n;
+            return true;
+        });
+        save();
+    }
+
+    function lineTotal(l) {
+        return l.unit ? fmt(l.unit) + ' × ' + l.qty + ' = ' + fmt(l.unit * l.qty)
+                      : 'الكمية ' + l.qty + ' — السعر ' + ASK;
+    }
+    function totalText() {
+        var t = subtotal(), open = CART.some(function (l) { return !l.unit; });
+        if (!open) return fmt(t);
+        return t ? fmt(t) + ' + أصناف تُسعَّر' : ASK;
     }
 
     /* ========================================================= item helpers */
     function findItem(id, name) {
+        if (SHOP) {
+            for (var k = 0; k < SHOP.items.length; k++) {
+                if (String(SHOP.items[k].id) === String(id)) return SHOP.items[k];
+            }
+            return null;
+        }
         if (typeof ALL === 'undefined') return null;
         for (var i = 0; i < ALL.length; i++) {
             if (String(ALL[i].id) === String(id) && (name == null || ALL[i].ar === name)) return ALL[i];
@@ -202,6 +254,11 @@
 
     /** يعيد خيارات/سعر الصنف، أو null إن لم يكن له سعر (بوكس الاختيار) */
     function priceInfo(item) {
+        if (SHOP) {
+            /* صنف بلا سعر رقمي واضح يُطلب أيضًا ويُسعَّر عند التأكيد */
+            var p = latinDigits(item.price == null ? '' : item.price).replace('٫', '.').trim();
+            return { multi: false, n: /^\d+(\.\d+)?\s*(د\.?ل\.?)?$/.test(p) ? parseFloat(p) : 0, options: null };
+        }
         var list = null;
         if (item.prices && item.prices.length) {
             list = item.prices.map(function (p) {
@@ -222,9 +279,25 @@
         return null;
     }
 
+    function syncFul() {
+        var del = (document.querySelector('input[name="khFul"]:checked') || {}).value === 'delivery';
+        $('khLocLbl').innerHTML = del
+            ? 'عنوان التوصيل <span class="req">*</span>'
+            : 'رقم الموقف / وصف السيارة <span class="kh-opt">اختياري</span>';
+        $('khLoc').placeholder = del ? 'اكتب العنوان أو حدّد موقعك' : 'مثال: كامري بيضاء أمام المقهى';
+        $('khGeo').style.display = del ? '' : 'none';
+        if (SHOP) {   // عند الاستلام من المحل يكفي حقل «نوع السيارة»
+            $('khLocLbl').style.display = del ? '' : 'none';
+            $('khLoc').parentNode.style.display = del ? '' : 'none';
+            if (!del) $('khLoc').value = '';
+        }
+        if (!del && /^https:\/\/www\.google\.com\/maps/.test($('khLoc').value)) $('khLoc').value = '';
+        setMsg('');
+    }
+
     /* ============================================================ decorate */
     function decorate() {
-        var cards = document.querySelectorAll('.card');
+        var cards = document.querySelectorAll(SHOP ? '.cw-card' : '.card');
         Array.prototype.forEach.call(cards, function (card) {
             if (card.dataset.kh) return;
             card.dataset.kh = '1';
@@ -247,7 +320,7 @@
                 addFlow(item, info);
             });
 
-            var host = card.querySelector('.bdy') || card;
+            var host = card.querySelector(SHOP ? '.cw-body' : '.bdy') || card;
             host.appendChild(b);
         });
     }
@@ -268,28 +341,98 @@
     function addFlow(item, info) {
         if (!info) return;
         if (!info.multi) { addLine(item, null, info.n); return; }
+        if (info.options.length === 1) { addLine(item, info.options[0].label, info.options[0].n); return; }
         openPick(item, info);
     }
 
     /** اسم الصنف كما يظهر في الرسالة: بلا مسافات مكررة في الوسط ولا في الطرفين */
     function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
 
-    function addLine(item, label, unit) {
-        var nm = cleanName(item.ar);
-        var key = String(item.id) + '|' + (label || '');
+    function addLine(item, label, unit, qty, note) {
+        var nm = cleanName(SHOP ? item.name : item.ar);
+        qty = qty || 1;
+        note = cleanName(note);
+        var key = String(item.id) + '|' + (label || '') + '|' + note;
         var found = null;
         for (var i = 0; i < CART.length; i++) {
-            if (String(CART[i].id) + '|' + (CART[i].label || '') === key) { found = CART[i]; break; }
+            if (String(CART[i].id) + '|' + (CART[i].label || '') + '|' + (CART[i].note || '') === key) { found = CART[i]; break; }
         }
-        if (found) found.qty++;
+        if (found) found.qty += qty;
         else CART.push({
             id: item.id, ar: nm, it: item.it || '', img: item.img || '',
-            label: label || '', unit: unit, qty: 1
+            label: label || '', unit: unit, qty: qty, note: note
         });
         save(); renderFab(); renderCart();
         toast('أُضيف إلى السلة');
         if (fab) { fab.classList.remove('kh-pulse'); void fab.offsetWidth; fab.classList.add('kh-pulse'); }
     }
+
+    /* ======================================== الاختيار داخل صفحة الصنف */
+    function mountDetail(item, done) {
+        var host = document.querySelector('#dP .pord');
+        if (!host) return;
+        var info = priceInfo(item);
+        var price = $('pPC'), list = $('pVs');
+        if (list) { list.style.display = 'none'; list.innerHTML = ''; }
+
+        if (!info || (info.multi && !info.options.length)) {
+            host.innerHTML = item.customBox
+                ? '<p class="kh-hint">أضف الأصناف التي تريدها من المنيو إلى السلة، واكتب «' + esc(cleanName(item.ar)) + '» في ملاحظة الطلب.</p>'
+                : '';
+            return;
+        }
+
+        var opts = info.multi ? info.options : null;
+        var sel = !opts ? null : (opts.length === 1 ? 0 : -1);
+        var qty = 1;
+        if (price) price.style.display = opts ? 'none' : 'block';
+
+        host.innerHTML =
+            (opts
+              ? '<fieldset class="kh-sizes"><legend>اختر الحجم أو النوع</legend>' +
+                opts.map(function (o, i) {
+                    return '<label class="kh-size"><input type="radio" name="khSize" value="' + i + '"' +
+                           (i === sel ? ' checked' : '') + '><span><b>' + esc(o.label) + '</b><em>' +
+                           esc(o.text) + '</em></span></label>';
+                }).join('') + '</fieldset>'
+              : '') +
+            '<div class="kh-dq"><span>الكمية</span><div class="kh-qty">' +
+              '<button type="button" data-q="-1" aria-label="إنقاص">−</button>' +
+              '<span id="khDQ">1</span>' +
+              '<button type="button" data-q="1" aria-label="زيادة">＋</button>' +
+            '</div></div>' +
+            '<input id="khDNote" class="kh-dnote" type="text" maxlength="120" aria-label="ملاحظة على الصنف" placeholder="ملاحظة على الصنف (مثال: بدون سكر)">' +
+            '<button id="khDAdd" class="add-to-cart" type="button"></button>';
+
+        var btn = $('khDAdd');
+        function unit() { return opts ? (sel >= 0 ? opts[sel].n : 0) : info.n; }
+        function paint() {
+            $('khDQ').textContent = qty;
+            var ready = !opts || sel >= 0;
+            btn.classList.toggle('kh-wait', !ready);
+            btn.textContent = ready ? 'أضف للسلة · ' + fmt(unit() * qty) : 'اختر الحجم أولاً';
+        }
+        host.onclick = function (e) {
+            var q = e.target.closest('[data-q]');
+            if (q) { qty = Math.min(50, Math.max(1, qty + Number(q.dataset.q))); paint(); }
+        };
+        host.onchange = function (e) {
+            if (e.target.name === 'khSize') { sel = Number(e.target.value); e.target.closest('.kh-sizes').classList.remove('kh-need'); paint(); }
+        };
+        btn.onclick = function () {
+            if (opts && sel < 0) {
+                var box = host.querySelector('.kh-sizes');
+                box.classList.remove('kh-need'); void box.offsetWidth; box.classList.add('kh-need');
+                box.querySelector('input').focus();
+                return;
+            }
+            btn.disabled = true;
+            addLine(item, opts ? opts[sel].label : null, unit(), qty, $('khDNote').value);
+            if (done) done();
+        };
+        paint();
+    }
+    window.KHCart = { mountDetail: mountDetail, decorate: decorate };
 
     /* =========================================================== picker */
     var pickItem = null, pickInfo = null;
@@ -351,13 +494,13 @@
     function renderCart() {
         if (!body) return;
         $('khItems').textContent = count();
-        $('khTotal').textContent = fmt(subtotal());
+        $('khTotal').textContent = totalText();
 
         if (!CART.length) {
             body.innerHTML = '<div class="kh-empty"><span class="kh-emoji">'
                              + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.49 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>'
                              + '</span>'
-                             + 'السلة فارغة<br>أضف ما يعجبك من المنيو</div>';
+                             + 'السلة فارغة<br>' + (SHOP ? 'أضف الأصناف التي تريدها' : 'أضف ما يعجبك من المنيو') + '</div>';
             form.classList.remove('on'); formOpen = false;
             goBtn.textContent = 'إتمام الطلب';
             return;
@@ -370,7 +513,8 @@
                 '<div class="kh-li">' +
                   '<div class="kh-nm">' + esc(l.ar) + '</div>' +
                   (l.label ? '<div class="kh-vt">' + esc(l.label) + '</div>' : '') +
-                  '<div class="kh-pr">' + fmt(l.unit) + ' × ' + l.qty + ' = ' + fmt(l.unit * l.qty) + '</div>' +
+                  (l.note ? '<div class="kh-vt">✎ ' + esc(l.note) + '</div>' : '') +
+                  '<div class="kh-pr">' + lineTotal(l) + '</div>' +
                 '</div>' +
                 '<div class="kh-qty">' +
                   '<button type="button" data-a="dec" aria-label="إنقاص">−</button>' +
@@ -406,6 +550,7 @@
             name: ($('khName').value || '').trim(),
             phone: ($('khPhone').value || '').trim(),
             note: ($('khNote').value || '').trim(),
+            car: $('khCar') ? $('khCar').value.trim() : '',
             ful: (document.querySelector('input[name="khFul"]:checked') || {}).value || 'pickup'
         };
     }
@@ -413,31 +558,50 @@
     function collect() {
         var d = formData();
         if (!d.name) { setMsg('اكتب اسمك من فضلك'); $('khName').focus(); return null; }
-        var digits = d.phone.replace(/\D/g, '');
+        var digits = latinDigits(d.phone).replace(/\D/g, '');
         if (digits.length < 9) { setMsg('رقم الهاتف غير صحيح'); $('khPhone').focus(); return null; }
+        if (d.ful === 'delivery' && !locValue()) {
+            setMsg('اكتب عنوان التوصيل أو اضغط «تحديد موقعي»'); $('khLoc').focus(); return null;
+        }
         setMsg('');
         return d;
     }
 
     /* --------------------------------------------------- نص الرسالة الكامل */
+    /** أرقام عربية/فارسية → لاتينية */
+    function latinDigits(v) {
+        return String(v).replace(/[٠-٩۰-۹]/g, function (c) { return c.charCodeAt(0) & 15; });
+    }
     function buildMsg(d, loc) {
+        var SEP = '━━━━━━━━━━━━';
+        var del = d.ful === 'delivery';
+        var now = new Date();
+        function p2(n) { return (n < 10 ? '0' : '') + n; }
         var L = [];
-        L.push('طلب جديد — KH IL VOSTRO CAFFE');
-        L.push('');
-        L.push('الاسم: ' + (d.name || '—'));
-        L.push('رقم الهاتف: ' + (d.phone || '—'));
-        if (loc) L.push('الموقع / الموقف: ' + loc);
-        L.push('طريقة الاستلام: '
-             + (d.ful === 'delivery' ? 'توصيل' : 'استلام من المقهى'));
-        L.push('');
-        L.push('محتويات السلة:');
+        L.push(SHOP ? '🚗 *طلب جديد — زيوت وكماليات KH*' : '☕ *طلب جديد — KH IL VOSTRO CAFFE*');
+        L.push('🔖 *رقم الطلب:* ' + (SHOP ? 'S' : 'C') + '-' + p2(now.getDate()) + p2(now.getMonth() + 1) + '-' + String(now.getTime()).slice(-4));
+        L.push('🕒 ' + p2(now.getDate()) + '/' + p2(now.getMonth() + 1) + '/' + now.getFullYear()
+             + ' - ' + p2(now.getHours()) + ':' + p2(now.getMinutes()));
+        L.push(SEP);
+        L.push('👤 *الاسم:* ' + d.name);
+        L.push('📞 *الهاتف:* ' + d.phone);
+        L.push((del ? '🛵 *توصيل*' : (SHOP ? '🏠 *استلام من المحل*' : '🏠 *استلام من المقهى*')));
+        if (loc) L.push('📍 *' + (del ? 'العنوان' : 'الموقف / السيارة') + ':* ' + loc);
+        if (d.car) L.push('🚘 *السيارة:* ' + d.car);
+        L.push(SEP);
+        L.push('🧾 *تفاصيل الطلب*');
         CART.forEach(function (l, i) {
-            L.push((i + 1) + '. ' + l.ar + (l.label ? ' — ' + l.label : '')
-                 + ' (' + fmt(l.unit) + ') ×' + l.qty + ' = ' + fmt(l.unit * l.qty));
+            L.push('');
+            L.push((i + 1) + ') *' + l.ar + '*' + (l.label ? ' — ' + l.label : ''));
+            L.push('     ' + lineTotal(l));
+            if (l.note) L.push('     ✎ ' + l.note);
         });
+        L.push(SEP);
+        L.push('عدد القطع: ' + count());
+        L.push('💰 *الإجمالي: ' + totalText() + '*');
+        if (d.note) { L.push(''); L.push('📝 *ملاحظة:* ' + d.note); }
         L.push('');
-        L.push('الإجمالي: ' + fmt(subtotal()));
-        if (d.note) L.push('ملاحظة: ' + d.note);
+        L.push('✅ أرجو تأكيد الطلب وتجهيزه.');
         return L.join('\n');
     }
 
@@ -445,32 +609,9 @@
     function submit() {
         if (busy || !CART.length) return;
         if (!formOpen) { openForm(); return; }
-
         var d = collect();
         if (!d) return;
-
-        var loc = locValue();
-
-        /* أول ضغطة بلا موقع → نطلب إذن الموقع. لو رُفض بقي النموذج مفتوحًا
-           ورسالة خطأ واضحة، والضغط مرة أخرى يتجاوز الموقع. */
-        if (!loc && !geoTried) {
-            busy = true;
-            setMsg('جارٍ تحديد موقعك من الخرائط…', 'ok');
-            getGeo(function (c, err) {
-                busy = false;
-                geoTried = true;
-                if (c) {
-                    $('khLoc').value = mapUrl(c);
-                    sendOrder(d, mapUrl(c));
-                } else {
-                    setMsg((err === 'denied' ? 'تم رفض إذن الموقع. ' : 'تعذّر تحديد الموقع. ')
-                         + 'اكتب الموقع يدويًا أو اضغط «إرسال» مرة أخرى للتخطي.', 'err');
-                }
-            });
-            return;
-        }
-
-        sendOrder(d, loc);
+        sendOrder(d, locValue());
     }
 
     /**
@@ -484,7 +625,7 @@
         try { w = window.open(url, '_blank'); } catch (e) {}
 
         if (!w) {
-            setMsg('حُجبت نافذة واتساب — انسخ الرسالة وأرسلها يدويًا. السلة محفوظة.', 'err');
+            window.location.href = url;   // المتصفح حجب النافذة: نفتح في نفس الصفحة، والسلة محفوظة
             return false;
         }
         finish();
@@ -496,9 +637,10 @@
         lastCart = CART.slice();
         lastForm = { d: formData(), loc: locValue() };
         CART = []; save(); renderFab();
+        try { localStorage.setItem(WHO, JSON.stringify({ name: lastForm.d.name, phone: lastForm.d.phone, car: lastForm.d.car })); } catch (e) {}
         formOpen = false; geoTried = false;
         form.classList.remove('on');
-        $('khName').value = ''; $('khPhone').value = ''; $('khNote').value = ''; $('khLoc').value = '';
+        $('khNote').value = ''; $('khLoc').value = '';   // يبقى الاسم والهاتف للطلب القادم
         renderCart();
         setTimeout(closeCart, 900);
         toastUndo('تم فتح واتساب ✓ أرسل الرسالة لإتمام الطلب', function () {
@@ -511,10 +653,12 @@
                 $('khPhone').value = f.d.phone || '';
                 $('khNote').value = f.d.note || '';
                 $('khLoc').value = f.loc || '';
+                if ($('khCar')) $('khCar').value = f.d.car || '';
                 var ful = document.querySelector('input[name="khFul"][value="' + (f.d.ful || 'pickup') + '"]');
                 if (ful) ful.checked = true;
             }
             openForm();
+            syncFul();
             setMsg('استُعيدت السلة ✓', 'ok');
         });
     }

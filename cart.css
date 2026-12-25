@@ -306,3 +306,21 @@
   .kh-search input{width:132px;padding:11px 14px;font-size:.74rem}
   .kh-search input:focus{width:170px}
 }
+
+/* ---------------- الاختيار داخل صفحة الصنف ---------------- */
+.kh-sizes{border:0;margin:0 auto 16px;padding:0;max-width:340px}
+.kh-sizes legend{width:100%;text-align:center;font-family:'Cairo',sans-serif;font-weight:800;font-size:.95rem;margin-bottom:10px;color:var(--kh-espresso)}
+.kh-size{display:block;position:relative;margin-bottom:9px;cursor:pointer}
+.kh-size input{position:absolute;opacity:0;width:1px;height:1px}
+.kh-size span{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:#fff;border:1.5px solid var(--kh-bd);border-radius:14px;font-family:'Cairo',sans-serif;transition:.16s}
+.kh-size b{font-size:.95rem;color:var(--kh-espresso)}
+.kh-size em{font-style:normal;font-weight:800;color:var(--kh-gold-d);white-space:nowrap}
+.kh-size input:checked+span{border-color:var(--kh-gold);background:#FFF8EB;box-shadow:0 0 0 2px var(--kh-gold)}
+.kh-size input:focus-visible+span{outline:3px solid var(--kh-espresso);outline-offset:2px}
+.kh-need{animation:khShake .4s ease}
+.kh-need .kh-size span{border-color:#C0392B}
+@keyframes khShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.kh-dq{display:flex;justify-content:space-between;align-items:center;max-width:340px;margin:0 auto 12px;font-family:'Cairo',sans-serif;font-weight:800}
+.kh-dnote{display:block;width:100%;max-width:340px;margin:0 auto 14px;padding:12px 14px;border:1.5px solid var(--kh-bd);border-radius:14px;background:#fff;font-family:'Cairo',sans-serif;font-size:16px}
+.add-to-cart.kh-wait{filter:grayscale(.7);opacity:.75}
+.kh-hint{font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;color:var(--kh-gold-d);line-height:1.8}

@@ -11,19 +11,19 @@ window.KH_CARWASH = {
      "name": "غسيل داخلي وخارجي معقولة",
      "tag": "داخلي + خارجي",
      "price": "35",
-     "img": "imgmxjiq598jxg.jpg"
+     "img": ""
     },
     {
      "name": "غسيل داخلي وخارجي متوسطة",
      "tag": "داخلي + خارجي",
      "price": "40",
-     "img": "imgmxjisfpoo5l.jpg"
+     "img": ""
     },
     {
      "name": "غسيل داخلي وخارجي متسخة جدًا",
      "tag": "داخلي + خارجي",
      "price": "45",
-     "img": "imgmxjiskn60hz.jpg"
+     "img": ""
     }
    ]
   },
@@ -37,13 +37,13 @@ window.KH_CARWASH = {
      "name": "غسيل خارجي — حجم عادي",
      "tag": "خارجي",
      "price": "20",
-     "img": "imgmxjisxxnj5d.jpg"
+     "img": ""
     },
     {
      "name": "غسيل خارجي — حجم كبير",
      "tag": "خارجي · كبيرة",
      "price": "25",
-     "img": "imgmxjit84wavq.jpg"
+     "img": ""
     }
    ]
   },
@@ -57,13 +57,13 @@ window.KH_CARWASH = {
      "name": "غسيل داخلي — اتساخ عادي",
      "tag": "داخلي",
      "price": "20",
-     "img": "imgmxjitx6fggh.jpg"
+     "img": ""
     },
     {
      "name": "غسيل داخلي — متسخة",
      "tag": "داخلي",
      "price": "25",
-     "img": "imgmxjiu60eri0.jpg"
+     "img": ""
     }
    ]
   },
@@ -77,13 +77,13 @@ window.KH_CARWASH = {
      "name": "غسيل داخلي — اتساخ عادي",
      "tag": "داخلي · كبيرة",
      "price": "25",
-     "img": "imgmxjj99pi84l.jpg"
+     "img": ""
     },
     {
      "name": "غسيل داخلي — متسخة",
      "tag": "داخلي · كبيرة",
      "price": "30",
-     "img": "imgmxjj9dl5g5u.jpg"
+     "img": ""
     }
    ]
   },
@@ -97,13 +97,13 @@ window.KH_CARWASH = {
      "name": "غسيل داخلي وخارجي — اتساخ عادي",
      "tag": "داخلي + خارجي · كبيرة",
      "price": "50",
-     "img": "imgmxjj4gwtr0y.jpg"
+     "img": ""
     },
     {
      "name": "غسيل داخلي وخارجي — متسخة",
      "tag": "داخلي + خارجي · كبيرة",
      "price": "60",
-     "img": "imgmxjj4qvubko.jpg"
+     "img": ""
     }
    ]
   },
@@ -117,13 +117,13 @@ window.KH_CARWASH = {
      "name": "غسيل صالة",
      "tag": "خدمة إضافية",
      "price": "15",
-     "img": "imgmxjiv7ljmd7.jpg"
+     "img": ""
     },
     {
      "name": "غسيل محرك",
      "tag": "خدمة إضافية",
      "price": "15",
-     "img": "imgmxjivd5ng9j.jpg"
+     "img": ""
     }
    ]
   },
@@ -137,13 +137,13 @@ window.KH_CARWASH = {
      "name": "غسيل عميق (فك الكراسي والأرضية) — حجم عادي",
      "tag": "غسيل عميق",
      "price": "250",
-     "img": "imgmxjiwd97g8r.jpg"
+     "img": ""
     },
     {
      "name": "غسيل عميق (فك الكراسي والأرضية) — حجم كبير",
      "tag": "غسيل عميق · كبيرة",
      "price": "300",
-     "img": "imgmxjiwqhsgtl.jpg"
+     "img": ""
     }
    ]
   }
