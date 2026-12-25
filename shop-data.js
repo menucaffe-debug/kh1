@@ -19,7 +19,7 @@ window.KH_SHOP = {
    "price": "40",
    "desc": "",
    "img": "imgmy3ca54wty4.jpg",
-   "out": true
+   "out": false
   }
  ]
 };
